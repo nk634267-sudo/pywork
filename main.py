@@ -1,3 +1,4 @@
+
 from dash import Dash, html, dcc, Input, Output
 import plotly.express as px
 
@@ -7,6 +8,7 @@ df = px.data.iris()
 # Step 2: Create Dash application
 app = Dash(__name__)
 
+# Expose Flask server for Gunicorn
 server = app.server
 
 # Step 3: Define layout
@@ -35,22 +37,25 @@ app.layout = html.Div([
     Input("species_dropdown", "value")
 )
 def update_graph(selected_species):
-    # Filter dataset
+
     filtered_df = df[
         df["species"] == selected_species
     ]
 
-
-    # Generate graph (Completed from here)
     fig = px.scatter(
         filtered_df,
         x="sepal_width",
         y="sepal_length",
-        title=f"Iris Species: {selected_species.capitalize()}"
+        color="species",
+        title=f"Iris Species: {selected_species.capitalize()}",
+        labels={
+            "sepal_width": "Sepal Width",
+            "sepal_length": "Sepal Length"
+        }
     )
 
     return fig
 
-# Step 5: Run the server
+# Step 5: Run application
 if __name__ == "__main__":
     app.run(debug=True)
